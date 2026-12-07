@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>封闭地块拓扑工作台 · 带飞地双区地图</title>
+    <link rel="stylesheet" href="./src/ui/styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CP</div>
+        <div class="brand-text">
+          <h1>封闭地块拓扑工作台</h1>
+          <p>打开带飞地的双区地图即可开始 · 公共边只存一次 · 共享边缝隙实时核对</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="map-picker">
+          <span>地图素材</span>
+          <select id="mapSelect" aria-label="选择带飞地的双区地图"></select>
+        </label>
+        <button type="button" class="btn primary" data-action="save">保存项目</button>
+        <button type="button" class="btn" data-action="restore">恢复项目</button>
+        <button type="button" class="btn" data-action="export-project">导出项目</button>
+        <button type="button" class="btn" data-action="import-project">导入项目</button>
+        <input id="projectFileInput" type="file" accept="application/json,.json" hidden>
+        <button type="button" class="btn ghost" data-action="reload-sample">重新载入示例</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="card canvas-card" aria-label="制图画布">
+        <div class="card-toolbar">
+          <div class="tool-group" role="group" aria-label="画布工具">
+            <button type="button" class="tool-btn active" data-tool="select">选择 / 拖动边界顶点</button>
+            <button type="button" class="tool-btn" data-tool="region">框选绘制区域</button>
+            <button type="button" class="tool-btn" data-action="audit-region">用缝隙核对成图</button>
+          </div>
+          <div class="zone-tabs" id="zoneTabs" role="tablist" aria-label="切换相邻区"></div>
+        </div>
+        <div id="canvasWrap" class="canvas-wrap" aria-live="polite"></div>
+        <div class="canvas-status" id="canvasStatus"></div>
+      </section>
+
+      <aside class="side-panel" aria-label="拓扑核对面板">
+        <section class="card" id="selectionCard"></section>
+        <section class="card" id="auditCard"></section>
+        <section class="card" id="traceCard"></section>
+        <section class="card" id="topologyCard"></section>
+      </aside>
+
+      <section class="card comparison-card" aria-label="单输入并排核对">
+        <div class="comparison-head">
+          <div>
+            <h2>只改一处输入 · 并排核对共享边缝隙</h2>
+            <p>左列冻结重新载入的原始素材；右列只改变目标共享顶点的一个坐标，公共边记录 ID 与两面反向引用保持不变。</p>
+          </div>
+          <div class="comparison-controls">
+            <label class="range-label" id="singleInputLabel" for="singleInputRange"></label>
+            <input id="singleInputRange" type="range" min="0" max="1000" step="1" value="420">
+            <output id="singleInputValue" class="range-value">420</output>
+            <button type="button" class="btn primary" data-action="apply-one-change">应用一处示例修改</button>
+            <button type="button" class="btn" data-action="reset-single-input">恢复原始输入</button>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <article class="compare-column baseline">
+            <header class="compare-header">
+              <span class="tag tag-baseline">原始输入</span>
+              <strong id="baselineHash" class="hash"></strong>
+            </header>
+            <div id="baselineMini" class="mini-map"></div>
+            <div id="baselineMetrics" class="metric-table"></div>
+          </article>
+          <article class="compare-column current">
+            <header class="compare-header">
+              <span class="tag tag-current">当前输入</span>
+              <strong id="currentHash" class="hash"></strong>
+            </header>
+            <div id="currentMini" class="mini-map"></div>
+            <div id="currentMetrics" class="metric-table"></div>
+          </article>
+        </div>
+        <div id="comparisonDiff" class="diff-line"></div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./src/ui/app.js"></script>
+  </body>
+</html>

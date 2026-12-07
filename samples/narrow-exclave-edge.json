@@ -1,0 +1,202 @@
+{
+  "format": "closed-parcel-map",
+  "version": 1,
+  "id": "narrow-exclave-edge",
+  "name": "狭长飞地紧贴边缘",
+  "description": "“狭长飞地紧贴边缘”回归素材：宽度仅 26m、长度 260m 的甲区飞地紧贴甲乙主边界；接触段由甲区两个环共享，环绕段作为甲乙公共边，预期邻区之间不产生碎缝。",
+  "coordinateUnit": "m",
+  "source": {
+    "id": "sample-narrow-exclave-edge-v1",
+    "name": "示例素材：狭长飞地紧贴边缘",
+    "revision": "sample-input-2026-12-07-02",
+    "file": "samples/narrow-exclave-edge.json",
+    "material": "narrow-exclave-tight-to-edge"
+  },
+  "domain": {
+    "id": "DOMAIN_NARROW_EDGE",
+    "points": [[60, 60], [940, 60], [940, 600], [60, 600]]
+  },
+  "edges": [
+    {
+      "id": "E_A_TOP",
+      "kind": "boundary",
+      "points": [[60, 60], [300, 60]],
+      "nodeIds": ["O_NW", "N_TOP"],
+      "faceRefs": [{ "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_AB_TOP",
+      "kind": "common",
+      "points": [[300, 60], [300, 120], [300, 180]],
+      "nodeIds": ["N_TOP", "V_NARROW", "C_TOP"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "-" }
+      ]
+    },
+    {
+      "id": "E_AA_CONTACT",
+      "kind": "same-face-contact",
+      "points": [[300, 180], [300, 440]],
+      "nodeIds": ["C_TOP", "C_BOTTOM"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" },
+        { "faceId": "ZONE_A", "ringId": "A_EXCLAVE", "orientation": "-" }
+      ]
+    },
+    {
+      "id": "E_AB_BOTTOM",
+      "kind": "common",
+      "points": [[300, 440], [300, 600]],
+      "nodeIds": ["C_BOTTOM", "S_BOTTOM"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "-" }
+      ]
+    },
+    {
+      "id": "E_A_BOTTOM",
+      "kind": "boundary",
+      "points": [[300, 600], [60, 600]],
+      "nodeIds": ["S_BOTTOM", "O_SW"],
+      "faceRefs": [{ "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_A_WEST",
+      "kind": "boundary",
+      "points": [[60, 600], [60, 60]],
+      "nodeIds": ["O_SW", "O_NW"],
+      "faceRefs": [{ "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_B_TOP",
+      "kind": "boundary",
+      "points": [[300, 60], [940, 60]],
+      "nodeIds": ["N_TOP", "O_NE"],
+      "faceRefs": [{ "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_B_EAST",
+      "kind": "boundary",
+      "points": [[940, 60], [940, 600]],
+      "nodeIds": ["O_NE", "O_SE"],
+      "faceRefs": [{ "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_B_BOTTOM",
+      "kind": "boundary",
+      "points": [[940, 600], [300, 600]],
+      "nodeIds": ["O_SE", "S_BOTTOM"],
+      "faceRefs": [{ "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_EX_TOP",
+      "kind": "common",
+      "points": [[300, 180], [326, 180]],
+      "nodeIds": ["C_TOP", "X_TR"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_EXCLAVE", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "-" }
+      ]
+    },
+    {
+      "id": "E_EX_EAST",
+      "kind": "common",
+      "points": [[326, 180], [326, 440]],
+      "nodeIds": ["X_TR", "X_BR"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_EXCLAVE", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "-" }
+      ]
+    },
+    {
+      "id": "E_EX_BOTTOM",
+      "kind": "common",
+      "points": [[326, 440], [300, 440]],
+      "nodeIds": ["X_BR", "C_BOTTOM"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_EXCLAVE", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "-" }
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "id": "ZONE_A",
+      "name": "甲区（主块 + 贴边狭长飞地）",
+      "shortName": "甲",
+      "color": "#2563eb",
+      "labelPosition": [175, 330],
+      "labelSize": 21,
+      "labelColor": "#1e3a8a",
+      "rings": [
+        {
+          "id": "A_MAIN",
+          "role": "outer",
+          "edgeRefs": [
+            { "edgeId": "E_A_TOP", "orientation": "+" },
+            { "edgeId": "E_AB_TOP", "orientation": "+" },
+            { "edgeId": "E_AA_CONTACT", "orientation": "+" },
+            { "edgeId": "E_AB_BOTTOM", "orientation": "+" },
+            { "edgeId": "E_A_BOTTOM", "orientation": "+" },
+            { "edgeId": "E_A_WEST", "orientation": "+" }
+          ]
+        },
+        {
+          "id": "A_EXCLAVE",
+          "role": "outer",
+          "name": "狭长飞地",
+          "labelPosition": [313, 310],
+          "labelRotate": -90,
+          "labelSize": 13,
+          "labelColor": "#1e3a8a",
+          "edgeRefs": [
+            { "edgeId": "E_EX_TOP", "orientation": "+" },
+            { "edgeId": "E_EX_EAST", "orientation": "+" },
+            { "edgeId": "E_EX_BOTTOM", "orientation": "+" },
+            { "edgeId": "E_AA_CONTACT", "orientation": "-" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ZONE_B",
+      "name": "乙区（带贴边缺口轮廓）",
+      "shortName": "乙",
+      "color": "#d97706",
+      "labelPosition": [650, 125],
+      "labelSize": 21,
+      "labelColor": "#7c2d12",
+      "rings": [
+        {
+          "id": "B_MAIN",
+          "role": "outer",
+          "edgeRefs": [
+            { "edgeId": "E_B_TOP", "orientation": "+" },
+            { "edgeId": "E_B_EAST", "orientation": "+" },
+            { "edgeId": "E_B_BOTTOM", "orientation": "+" },
+            { "edgeId": "E_AB_BOTTOM", "orientation": "-" },
+            { "edgeId": "E_EX_BOTTOM", "orientation": "-" },
+            { "edgeId": "E_EX_EAST", "orientation": "-" },
+            { "edgeId": "E_EX_TOP", "orientation": "-" },
+            { "edgeId": "E_AB_TOP", "orientation": "-" }
+          ]
+        }
+      ]
+    }
+  ],
+  "ui": {
+    "defaultFaceId": "ZONE_A",
+    "defaultEdgeId": "E_AB_TOP",
+    "defaultVertexId": "V_NARROW",
+    "comparison": {
+      "edgeId": "E_AB_TOP",
+      "vertexId": "V_NARROW",
+      "axis": "x",
+      "min": 180,
+      "max": 420,
+      "step": 1,
+      "baseOffset": 20
+    }
+  }
+}

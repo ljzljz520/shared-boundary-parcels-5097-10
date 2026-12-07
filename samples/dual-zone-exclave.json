@@ -1,0 +1,196 @@
+{
+  "format": "closed-parcel-map",
+  "version": 1,
+  "id": "dual-zone-exclave",
+  "name": "带飞地的双区地图",
+  "description": "甲区主地块与甲区内部狭长飞地，乙区环绕飞地；主公共边 E_MAIN_AB 只存一次并由甲乙两面反向引用。",
+  "coordinateUnit": "m",
+  "source": {
+    "id": "sample-dual-zone-exclave-v1",
+    "name": "示例素材：带飞地双区地图",
+    "revision": "sample-input-2026-12-07-01",
+    "file": "samples/dual-zone-exclave.json",
+    "material": "dual-zone-with-exclave"
+  },
+  "domain": {
+    "id": "DOMAIN_DUAL_ZONE",
+    "points": [[60, 60], [940, 60], [940, 600], [60, 600]]
+  },
+  "edges": [
+    {
+      "id": "E_A_TOP",
+      "kind": "boundary",
+      "points": [[60, 60], [420, 60]],
+      "nodeIds": ["O_NW", "S_TOP"],
+      "faceRefs": [{ "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_MAIN_AB",
+      "kind": "common",
+      "points": [[420, 60], [420, 330], [420, 600]],
+      "nodeIds": ["S_TOP", "V_MAIN", "S_BOTTOM"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "-" }
+      ]
+    },
+    {
+      "id": "E_A_BOTTOM",
+      "kind": "boundary",
+      "points": [[420, 600], [60, 600]],
+      "nodeIds": ["S_BOTTOM", "O_SW"],
+      "faceRefs": [{ "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_A_WEST",
+      "kind": "boundary",
+      "points": [[60, 600], [60, 60]],
+      "nodeIds": ["O_SW", "O_NW"],
+      "faceRefs": [{ "faceId": "ZONE_A", "ringId": "A_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_B_TOP",
+      "kind": "boundary",
+      "points": [[420, 60], [940, 60]],
+      "nodeIds": ["S_TOP", "O_NE"],
+      "faceRefs": [{ "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_B_EAST",
+      "kind": "boundary",
+      "points": [[940, 60], [940, 600]],
+      "nodeIds": ["O_NE", "O_SE"],
+      "faceRefs": [{ "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_B_BOTTOM",
+      "kind": "boundary",
+      "points": [[940, 600], [420, 600]],
+      "nodeIds": ["O_SE", "S_BOTTOM"],
+      "faceRefs": [{ "faceId": "ZONE_B", "ringId": "B_MAIN", "orientation": "+" }]
+    },
+    {
+      "id": "E_EX_TOP",
+      "kind": "common",
+      "points": [[650, 190], [720, 190]],
+      "nodeIds": ["EX_NW", "EX_NE"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_EXCLAVE", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_EXCLAVE_HOLE", "orientation": "+" }
+      ]
+    },
+    {
+      "id": "E_EX_EAST",
+      "kind": "common",
+      "points": [[720, 190], [720, 450]],
+      "nodeIds": ["EX_NE", "EX_SE"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_EXCLAVE", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_EXCLAVE_HOLE", "orientation": "+" }
+      ]
+    },
+    {
+      "id": "E_EX_BOTTOM",
+      "kind": "common",
+      "points": [[720, 450], [650, 450]],
+      "nodeIds": ["EX_SE", "EX_SW"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_EXCLAVE", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_EXCLAVE_HOLE", "orientation": "+" }
+      ]
+    },
+    {
+      "id": "E_EX_WEST",
+      "kind": "common",
+      "points": [[650, 450], [650, 190]],
+      "nodeIds": ["EX_SW", "EX_NW"],
+      "faceRefs": [
+        { "faceId": "ZONE_A", "ringId": "A_EXCLAVE", "orientation": "+" },
+        { "faceId": "ZONE_B", "ringId": "B_EXCLAVE_HOLE", "orientation": "+" }
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "id": "ZONE_A",
+      "name": "甲区（含飞地）",
+      "shortName": "甲",
+      "color": "#2563eb",
+      "labelPosition": [230, 330],
+      "labelSize": 22,
+      "labelColor": "#1e3a8a",
+      "rings": [
+        {
+          "id": "A_MAIN",
+          "role": "outer",
+          "edgeRefs": [
+            { "edgeId": "E_A_TOP", "orientation": "+" },
+            { "edgeId": "E_MAIN_AB", "orientation": "+" },
+            { "edgeId": "E_A_BOTTOM", "orientation": "+" },
+            { "edgeId": "E_A_WEST", "orientation": "+" }
+          ]
+        },
+        {
+          "id": "A_EXCLAVE",
+          "role": "outer",
+          "name": "甲区飞地",
+          "labelPosition": [685, 320],
+          "labelSize": 15,
+          "labelColor": "#1e3a8a",
+          "edgeRefs": [
+            { "edgeId": "E_EX_TOP", "orientation": "+" },
+            { "edgeId": "E_EX_EAST", "orientation": "+" },
+            { "edgeId": "E_EX_BOTTOM", "orientation": "+" },
+            { "edgeId": "E_EX_WEST", "orientation": "+" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ZONE_B",
+      "name": "乙区（环绕飞地）",
+      "shortName": "乙",
+      "color": "#d97706",
+      "labelPosition": [820, 125],
+      "labelSize": 22,
+      "labelColor": "#7c2d12",
+      "rings": [
+        {
+          "id": "B_MAIN",
+          "role": "outer",
+          "edgeRefs": [
+            { "edgeId": "E_B_TOP", "orientation": "+" },
+            { "edgeId": "E_B_EAST", "orientation": "+" },
+            { "edgeId": "E_B_BOTTOM", "orientation": "+" },
+            { "edgeId": "E_MAIN_AB", "orientation": "-" }
+          ]
+        },
+        {
+          "id": "B_EXCLAVE_HOLE",
+          "role": "hole",
+          "name": "飞地在乙区中的孔洞边界",
+          "edgeRefs": [
+            { "edgeId": "E_EX_TOP", "orientation": "+" },
+            { "edgeId": "E_EX_EAST", "orientation": "+" },
+            { "edgeId": "E_EX_BOTTOM", "orientation": "+" },
+            { "edgeId": "E_EX_WEST", "orientation": "+" }
+          ]
+        }
+      ]
+    }
+  ],
+  "ui": {
+    "defaultFaceId": "ZONE_A",
+    "defaultEdgeId": "E_MAIN_AB",
+    "defaultVertexId": "V_MAIN",
+    "comparison": {
+      "edgeId": "E_MAIN_AB",
+      "vertexId": "V_MAIN",
+      "axis": "x",
+      "min": 0,
+      "max": 940,
+      "step": 1,
+      "baseOffset": 24
+    }
+  }
+}
