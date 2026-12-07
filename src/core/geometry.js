@@ -266,7 +266,7 @@ function clipConvexPolygon(subject, clip) {
 export function triangleIntersectionArea(triangleA, triangleB) {
   const clipped = clipConvexPolygon(triangleA, triangleB);
   if (clipped.length < 3) return 0;
-  return roundArea(polygonArea(clipped));
+  return polygonArea(clipped);
 }
 
 export function polygonIntersectionArea(polygonA, polygonB) {

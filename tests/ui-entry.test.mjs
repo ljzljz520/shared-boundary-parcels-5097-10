@@ -101,3 +101,37 @@ test('狭长飞地素材在画布渲染中保留贴边接触和窄飞地顶点',
   assert.match(svg, /狭长飞地/);
   assert.match(svg, /stroke-dasharray="10 7"/);
 });
+
+test('拼纸模具面板具备留刀缝控件、压合动作与核心模块入口', async () => {
+  const html = await readProjectFile('index.html');
+  for (const id of ['paperCard', 'paperMode', 'paperWidth', 'paperResult']) {
+    assert.match(html, new RegExp(`id="${id}"`), `缺少控件 #${id}`);
+  }
+  assert.match(html, /地块邻界的拼纸模具/);
+  assert.match(html, /内侧留刀缝/);
+  assert.match(html, /外侧留刀缝/);
+  for (const action of ['press-paper-template', 'export-paper-template', 'export-paper-proof']) {
+    assert.match(html, new RegExp(`data-action="${action}"`), `缺少静态动作 ${action}`);
+  }
+
+  const appSource = await readProjectFile('src/ui/app.js');
+  for (const action of ['press-paper-template', 'export-paper-template', 'export-paper-proof']) {
+    assert.match(appSource, new RegExp(`case '${action}'`), `控制器缺少动作处理 ${action}`);
+  }
+
+  const module = await import('../src/core/paperTemplate.js');
+  for (const name of [
+    'buildParcelPaperTemplate',
+    'pressPaperTemplate',
+    'runParcelPaperTemplatePress',
+    'exportPaperTemplateGeoJSON',
+    'exportPaperProof',
+    'originalParcelShares'
+  ]) {
+    assert.equal(typeof module[name], 'function', `拼纸模具缺少导出 ${name}`);
+  }
+  assert.equal(module.SEAM_ALLOWANCE_MODES.INNER, 'inner');
+  assert.equal(module.SEAM_ALLOWANCE_MODES.OUTER, 'outer');
+  assert.equal(module.SEAM_ALLOWANCE_LABELS.inner, '内侧留刀缝');
+  assert.equal(module.SEAM_ALLOWANCE_LABELS.outer, '外侧留刀缝');
+});

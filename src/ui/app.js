@@ -14,6 +14,12 @@ import {
 import { boundingBox } from '../core/geometry.js';
 import { auditExportedAdjacentPair } from '../core/export.js';
 import {
+  buildParcelPaperTemplate,
+  exportPaperProof,
+  exportPaperTemplateGeoJSON,
+  runParcelPaperTemplatePress
+} from '../core/paperTemplate.js';
+import {
   createProject,
   DEFAULT_STORAGE_KEY,
   downloadTextFile,
@@ -49,7 +55,9 @@ const state = {
   lastTrace: null,
   lastAudit: null,
   baselineAudit: null,
-  lastExport: null
+  lastExport: null,
+  paperTemplate: null,
+  paperPress: null
 };
 
 let toastTimer = null;
@@ -119,6 +127,8 @@ function loadMapDocument(documentData) {
   state.drag = null;
   state.lastTrace = null;
   state.lastExport = null;
+  state.paperTemplate = null;
+  state.paperPress = null;
   populateMapSelect(state.map.id);
   renderAll();
 }
@@ -434,6 +444,113 @@ function renderStatus() {
   }
 }
 
+function paperOptionsFromUi() {
+  const mode = $('#paperMode')?.value ?? 'inner';
+  const width = Number($('#paperWidth')?.value ?? 0);
+  return { mode, allowanceWidth: Number.isFinite(width) ? Math.max(0, width) : 0 };
+}
+
+function renderPaperResult() {
+  const host = $('#paperResult');
+  if (!host) return;
+  const press = state.paperPress;
+  if (!press) {
+    host.innerHTML = '<p class="muted-note">选好留刀缝方式与印面宽度后点击“成套压合验边”；模具只读不写，退出窗口即恢复原图。</p>';
+    return;
+  }
+  const shareRows = Object.entries(press.shares).map(([faceId, share]) => {
+    const face = state.map.faces.find((item) => item.id === faceId);
+    const deltaClass = Math.abs(share.delta) > 1e-6 ? 'seam-bad' : 'seam-ok';
+    return `<tr>
+      <td>${escapeHtml(face?.shortName ? `${face.shortName}区` : faceId)}</td>
+      <td>${formatArea(share.originalArea)}</td>
+      <td>${formatArea(share.pieceArea)}</td>
+      <td class="${deltaClass}">${share.delta > 0 ? '+' : ''}${formatArea(share.delta)}</td>
+    </tr>`;
+  }).join('');
+  const findings = press.findings.length
+    ? `<ul class="findings">${press.findings.map((finding) => `
+        <li class="${finding.severity === 'error' ? 'error' : 'warning'}">${escapeHtml(finding.message)}</li>`).join('')}</ul>`
+    : '<div class="empty-ok">成套压合通过：余隙与叠压均为 0，纸图样张与原份额一致。</div>';
+  host.innerHTML = `
+    <div class="metric-grid" style="margin-top:10px">
+      <div class="metric ${press.clearanceArea > 1e-6 ? 'bad' : 'good'}">
+        <span class="label">拼成的地块余隙 (m²)</span><span class="value">${formatArea(press.clearanceArea)}</span>
+      </div>
+      <div class="metric ${press.overlapArea > 1e-6 ? 'bad' : 'good'}">
+        <span class="label">拼块叠压 (m²)</span><span class="value">${formatArea(press.overlapArea)}</span>
+      </div>
+      <div class="metric ${press.edgesValidated ? 'good' : 'bad'}">
+        <span class="label">成套验边</span><span class="value" style="font-size:15px">${press.edgesValidated ? '两面同记录' : '取件异常'}</span>
+      </div>
+      <div class="metric ${press.sharesBalanced ? 'good' : 'warn'}">
+        <span class="label">原份额核对</span><span class="value" style="font-size:15px">${press.sharesBalanced ? '份额一致' : '份额漂移'}</span>
+      </div>
+    </div>
+    ${findings}
+    <h3>纸图样张 vs 原份额（印面宽度不能只看某一片）</h3>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>拼块</th><th>原份额 m²</th><th>样张 m²</th><th>差别 m²</th></tr></thead>
+      <tbody>${shareRows}</tbody>
+    </table></div>
+  `;
+}
+
+function runPaperTemplatePress(announce = true) {
+  try {
+    const { template, press } = runParcelPaperTemplatePress(state.map, paperOptionsFromUi());
+    state.paperTemplate = template;
+    state.paperPress = press;
+    renderPaperResult();
+    if (announce) {
+      toast(
+        press.ok
+          ? `成套压合通过：余隙 ${formatArea(press.clearanceArea)} m²，叠压 ${formatArea(press.overlapArea)} m²`
+          : `成套压合未过：余隙 ${formatArea(press.clearanceArea)} m²，叠压 ${formatArea(press.overlapArea)} m²`,
+        press.ok ? 'success' : 'error'
+      );
+    }
+  } catch (error) {
+    toast(`拼纸模具压合失败：${error.message}`, 'error');
+  }
+}
+
+function exportPaperTemplate() {
+  try {
+    const { template, press } = runParcelPaperTemplatePress(state.map, paperOptionsFromUi());
+    state.paperTemplate = template;
+    state.paperPress = press;
+    downloadTextFile(
+      `closed-parcel-${state.map.id}-paper-template.geojson`,
+      JSON.stringify(exportPaperTemplateGeoJSON(template, press), null, 2),
+      'application/geo+json'
+    );
+    renderPaperResult();
+    toast(`已导出拼纸模具：余隙 ${formatArea(press.clearanceArea)} m²，叠压 ${formatArea(press.overlapArea)} m²`, press.ok ? 'success' : 'warning');
+  } catch (error) {
+    toast(`导出拼纸模具失败：${error.message}`, 'error');
+  }
+}
+
+function exportPaperProofForSelectedFace() {
+  try {
+    const template = state.paperTemplate ?? buildParcelPaperTemplate(state.map, paperOptionsFromUi());
+    const proof = exportPaperProof(template, state.selectedFaceId);
+    const share = state.paperPress?.shares?.[state.selectedFaceId];
+    downloadTextFile(
+      `closed-parcel-${state.map.id}-paper-proof-${state.selectedFaceId}.geojson`,
+      JSON.stringify(proof, null, 2),
+      'application/geo+json'
+    );
+    const deltaText = share && Math.abs(share.delta) > 1e-6
+      ? `；外侧留刀缝占用原份额 ${formatArea(Math.abs(share.delta))} m²`
+      : '；与原份额一致';
+    toast(`已调出 ${state.selectedFaceId} 纸图样张（${proof.properties.seamAllowance}）${deltaText}`, 'success');
+  } catch (error) {
+    toast(`调出纸图样张失败：${error.message}`, 'error');
+  }
+}
+
 function renderAll() {
   state.lastAudit = auditMap(state.map);
   renderCanvas();
@@ -444,6 +561,7 @@ function renderAll() {
   renderTopology();
   renderComparison();
   renderStatus();
+  renderPaperResult();
 }
 
 function eventToCanvasPoint(event) {
@@ -806,6 +924,9 @@ function handleDocumentClick(event) {
       break;
     case 'audit-region': runRegionAudit(); break;
     case 'export-parcels': exportAdjacentParcels(); break;
+    case 'press-paper-template': runPaperTemplatePress(); break;
+    case 'export-paper-template': exportPaperTemplate(); break;
+    case 'export-paper-proof': exportPaperProofForSelectedFace(); break;
     case 'apply-one-change': applyOneExampleChange(); break;
     case 'reset-single-input': resetCurrentToBaseline(); break;
     case 'simplify-edge': simplifySelectedEdge(); break;
@@ -817,6 +938,8 @@ function init() {
   $('#canvasWrap').addEventListener('pointerdown', handleCanvasPointerDown);
   document.addEventListener('click', handleDocumentClick);
   $('#singleInputRange').addEventListener('input', handleSingleInputRange);
+  $('#paperMode').addEventListener('change', () => runPaperTemplatePress(false));
+  $('#paperWidth').addEventListener('change', () => runPaperTemplatePress(false));
   $('#mapSelect').addEventListener('change', (event) => {
     const id = event.target.value;
     if (SAMPLES.some((sample) => sample.id === id)) {

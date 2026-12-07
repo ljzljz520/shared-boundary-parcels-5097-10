@@ -48,6 +48,28 @@
         <section class="card" id="auditCard"></section>
         <section class="card" id="traceCard"></section>
         <section class="card" id="topologyCard"></section>
+        <section class="card" id="paperCard">
+          <div class="card-title"><h2>地块邻界的拼纸模具</h2></div>
+          <p class="muted-note">相邻街坊共边，可分别沿内侧或外侧落刀：两块都沿内缘切会松动，都沿外缘切会在狭长街角叠压。成套压合结果验边，印面宽度按两件合计核对；压合只读不写，公共边仍只存一次。</p>
+          <div class="paper-controls">
+            <label class="paper-field">留刀缝
+              <select id="paperMode" aria-label="留刀缝方式">
+                <option value="none">不留刀缝</option>
+                <option value="inner" selected>内侧留刀缝</option>
+                <option value="outer">外侧留刀缝</option>
+              </select>
+            </label>
+            <label class="paper-field">印面宽度 (m)
+              <input id="paperWidth" type="number" min="0" max="25" step="0.5" value="5" aria-label="印面宽度">
+            </label>
+          </div>
+          <div class="edge-actions">
+            <button type="button" class="btn small primary" data-action="press-paper-template">成套压合验边</button>
+            <button type="button" class="btn small" data-action="export-paper-template">导出拼纸模具 GeoJSON</button>
+            <button type="button" class="btn small" data-action="export-paper-proof">调出当前面纸图样张</button>
+          </div>
+          <div id="paperResult"></div>
+        </section>
       </aside>
 
       <section class="card comparison-card" aria-label="单输入并排核对">
